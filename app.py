@@ -1,12 +1,13 @@
-from flask import Flask, request
+﻿from flask import Flask, request, render_template_string
+from markupsafe import escape
 
 app = Flask(__name__)
 
-@app.route('/')
+@app.route("/")
 def index():
-    # VULNERABILIDAD: La entrada del usuario se inserta directamente en la respuesta HTML sin escapado
-    user_input = request.args.get('input', '')
-    return f'<h1>{user_input}</h1>'
+    user_input = request.args.get("input", "Mundo")
+    safe_input = escape(user_input)
+    return render_template_string("<h1>Hola, {{ nombre }}!</h1>", nombre=safe_input)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    app.run(host="127.0.0.1", port=5000)
