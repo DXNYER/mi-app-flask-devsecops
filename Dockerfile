@@ -10,3 +10,4 @@ COPY app.py .
 EXPOSE 5000
 
 CMD ["python", "app.py"]
+ENV FLASK_HOST=0.0.0.0
