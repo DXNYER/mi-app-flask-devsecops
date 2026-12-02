@@ -1,4 +1,4 @@
-﻿pipeline {
+pipeline {
     agent any
 
     stages {
@@ -25,14 +25,16 @@
             steps {
                 echo 'Ejecutando escaneo dinámico automatizado con OWASP ZAP...'
                 sh '''
-                    mkdir -p zap-reports
-                    chmod 777 zap-reports
+                    docker volume rm -f zap-reports-vol || true
+                    docker volume create zap-reports-vol
                     docker run --rm --network infra-jenkins_devsecops-net \
-                        -v "${WORKSPACE}/zap-reports:/zap/wrk:rw" \
+                        -v zap-reports-vol:/zap/wrk:rw \
                         ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
                         -t http://flask-xss-app-test:5000 \
                         -r zap_report.html \
                         -I
+                    mkdir -p zap-reports
+                    docker run --rm -v zap-reports-vol:/from -v "${PWD}/zap-reports:/to" alpine cp /from/zap_report.html /to/zap_report.html || true
                 '''
             }
             post {
